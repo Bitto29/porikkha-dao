@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
       const question = questions.find(q => q.id === item.questionId) || questions[index];
       const cap = Math.max(0, Number(question && question.marks) || Number(item.maxMarks) || 0);
       const score = Math.max(0, Math.min(cap, Number(item.earnedMarks) || 0));
+      const confidence = Math.max(0, Math.min(1, Number(item.confidence) || 0));
       return {
         questionId: String(item.questionId || (question ? question.id : index + 1)),
         earnedMarks: Number(score.toFixed(2)),
@@ -83,8 +84,8 @@ export async function POST(request: NextRequest) {
         status: String(item.status || "review").slice(0, 40),
         feedback: String(item.feedback || "উত্তরটি ম্যানুয়ালি যাচাই করা ভালো।").slice(0, 2000),
         extractedAnswer: String(item.extractedAnswer || "").slice(0, 5000),
-        confidence: Math.max(0, Math.min(1, Number(item.confidence) || 0)),
-        manualReview: Boolean(item.manualReview) || Number(item.confidence) < 0.65
+        confidence,
+        manualReview: Boolean(item.manualReview) || confidence < 0.65
       };
     });
     const total = Number(normalized.reduce((sum, item) => sum + item.earnedMarks, 0).toFixed(2));
