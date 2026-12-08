@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     const sets = await sql`SELECT id, title FROM question_sets WHERE id = ${questionSetId} AND user_id = ${user.id} LIMIT 1`;
     if (!sets.length) return NextResponse.json({ error: "প্রশ্নসেট পাওয়া যায়নি।" }, { status: 404 });
     const rows = await sql`INSERT INTO practice_sessions (user_id, question_set_id, ends_at)
-      VALUES (${user.id}, ${questionSetId}, NOW() + (${duration} || ' minutes')::interval)
+      VALUES (${user.id}, ${questionSetId}, NOW() + make_interval(mins => ${duration}))
       RETURNING id, ends_at`;
     return NextResponse.json({ session: rows[0] }, { status: 201 });
   } catch (error) {
